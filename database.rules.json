@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "polls": {
+      "$id": {
+        ".read": true,
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('owner').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['q', 'opts', 'n', 'owner', 'at'])",
+        "q": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+        "n": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 10" },
+        "owner": { ".validate": "newData.isString()" },
+        "at": { ".validate": "newData.val() === now" },
+        "opts": {
+          "$i": { ".validate": "$i.matches(/^[0-9]$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 80" }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "votes": {
+      "$id": {
+        ".read": true,
+        ".write": "auth != null && !newData.exists() && root.child('polls/' + $id + '/owner').val() === auth.uid",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('polls/' + $id).exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < root.child('polls/' + $id + '/n').val() && newData.val() % 1 === 0"
+        }
+      }
+    }
+  }
+}
